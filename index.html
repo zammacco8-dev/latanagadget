@@ -43,6 +43,7 @@
       height: 100dvh;
       overflow: hidden;
       background-color: #000000;
+      background-image: radial-gradient(ellipse at 50% 46%, rgba(0,38,12,.20) 0%, rgba(0,0,0,0) 58%, rgba(0,0,0,.52) 100%);
       color: var(--led);
       font-family: 'Chakra Petch', sans-serif;
       touch-action: manipulation;
@@ -223,7 +224,7 @@
     .col-left {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: stretch;
       gap: clamp(5px, 1dvh, 12px);
       min-height: 0;
       min-width: 0;
@@ -322,7 +323,9 @@
       display: flex;
       align-items: stretch;
       gap: 8px;
-      height: clamp(42px, 9.5dvh, 84px);
+      flex: 1 1 auto;
+      height: auto;
+      min-height: clamp(120px, 24dvh, 280px);
       width: 100%;
       min-width: 0;
     }
@@ -339,7 +342,10 @@
       width: 100%;
       height: 100%;
       display: block;
+      opacity: 0;
+      transition: opacity .18s ease;
     }
+    .spectrogram-row.mic-active .spectrogram-canvas { opacity: 1; }
 
     .mic-toggle-btn {
       background: transparent;
@@ -387,6 +393,7 @@
     .mic-toggle-btn.active .mic-icon-svg {
       filter: drop-shadow(0 0 8px var(--led-glow-strong));
     }
+    #micStateLabel { display: none; }
 
     /* Scrolling Marquee below spectrogram: ONLY Key & BPM */
     .analysis-marquee {
@@ -415,7 +422,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       width: 100%;
-      flex: 1;
+      flex: 0 0 clamp(58px, 12.5dvh, 108px);
       min-height: clamp(46px, 9.5dvh, 86px);
       max-height: clamp(58px, 12.5dvh, 108px);
     }
@@ -562,9 +569,15 @@
     .radio-top-group {
       display: flex;
       flex-direction: column;
-      gap: clamp(3px, 0.55dvh, 6px);
+      gap: clamp(6px, 1.1dvh, 12px);
       width: 100%;
     }
+
+    /* Enlarged radio station panel: approximately double-height rows */
+    .station-row { min-height: clamp(56px, 8dvh, 76px); }
+    .station-btn { min-height: inherit; }
+    .station-logo { height: clamp(27px, min(4.8dvh, 3.8vw), 44px); }
+    .mini-spectrum { height: clamp(27px, 4.8dvh, 42px); width: clamp(48px, 4.8vw, 72px); }
 
     .station-btn {
       background: transparent;
@@ -663,8 +676,8 @@
     }
 
     .right-clock-hm {
-      font-size: clamp(34px, min(5.6vw, 11.5dvh), 92px);
-      letter-spacing: -0.03em;
+      font-size: clamp(62px, min(7.6vw, 17dvh), 138px);
+      letter-spacing: -0.055em;
     }
 
     .right-clock-sec {
@@ -785,6 +798,124 @@
       text-shadow: 0 0 8px var(--led-glow-strong);
       cursor: pointer;
     }
+
+    /* ==================== RESTAURO MOBILE / BATTERIA / SYNC ==================== */
+    .battery-readout {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(8px, .75vw, 11px);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      opacity: .78;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .analysis-marquee { margin-top: 1px; line-height: 1.05; font-size: clamp(10px, min(1.15vw, 1.9dvh), 15px); letter-spacing: .1em; }
+    .lock-overlay { pointer-events: none; }
+    .unlock-btn { pointer-events: auto; }
+    .beat-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+      pointer-events: none;
+      text-align: center;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.58), rgba(0,0,0,.12) 58%, transparent 78%);
+      text-shadow: 0 0 12px var(--led-glow), 0 0 30px rgba(0,255,65,.4);
+    }
+    .beat-overlay.visible { display: flex; }
+    .beat-label { font: 700 clamp(9px,1vw,13px) 'Orbitron',sans-serif; letter-spacing:.18em; opacity:.72; }
+    .beat-count {
+      display:flex; align-items:center; justify-content:center;
+      gap:clamp(12px,2.4vw,34px);
+      margin: .12em 0;
+      font:900 clamp(48px,8vw,112px)/1 'Orbitron',sans-serif;
+      color:rgba(0,255,65,.46);
+    }
+    .beat-count span { min-width:.65em; transition:all .08s ease; }
+    .beat-count span.current { color:#b5ffc5; transform:scale(1.18); text-shadow:0 0 12px #00ff41,0 0 34px rgba(0,255,65,.9); }
+    .beat-count span.bar-four { color:rgba(0,255,65,.7); }
+    .beat-count span.bar-four.current { color:#fff; transform:scale(1.34); text-shadow:0 0 18px #00ff41,0 0 42px #00ff41; }
+    .beat-status { font:700 clamp(9px,1vw,13px) 'Chakra Petch',sans-serif; letter-spacing:.16em; opacity:.76; }
+    .col-center { z-index: 0; }
+    .col-left,.col-right { position:relative; z-index:2; }
+    .station-btn { min-height:30px; touch-action:manipulation; }
+    .station-row { min-height:30px; }
+    .right-clock-row { align-items:baseline; }
+    .radio-marquee { margin-top:2px; }
+
+    @media (max-width: 700px) and (orientation: portrait) {
+      .screen {
+        padding: max(7px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+        grid-template-rows: auto minmax(0,1fr) auto;
+        gap: clamp(4px,.7dvh,8px);
+      }
+      .top-bar { min-height:26px; gap:4px; }
+      .osd-left { gap:6px; font-size:clamp(8px,2.1vw,11px); letter-spacing:.07em; }
+      .controls-bar { gap:3px; }
+      .osd-btn { font-size:clamp(8px,1.9vw,10px); padding:4px 3px; letter-spacing:.02em; }
+      .battery-readout { font-size:7px; letter-spacing:0; }
+      .main-grid {
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        grid-template-rows:minmax(0,1fr);
+        gap:clamp(7px,2vw,12px);
+        position:relative;
+        overflow:hidden;
+      }
+      .col-left,.col-right { justify-content:space-around; gap:clamp(5px,.9dvh,10px); }
+      .col-center {
+        position:absolute; inset:0;
+        width:100%; height:100%;
+        opacity:.9; z-index:1;
+        pointer-events:none;
+      }
+      .ecg-canvas { opacity:.72; }
+      .beat-count { font-size:clamp(42px,12vw,76px); gap:clamp(10px,3vw,20px); }
+      .beat-label { font-size:8px; }
+      .beat-status { font-size:8px; }
+      .weather-temp { font-size:clamp(22px,6.2vw,34px); }
+      .geo-title { font-size:clamp(8px,2.15vw,11px); }
+      .geo-coords,.weather-sub { font-size:clamp(7px,1.75vw,9px); }
+      .weather-minmax { font-size:clamp(7px,1.75vw,9px); }
+      .spectrogram-row { flex:1 1 auto; height:auto; min-height:clamp(125px,25dvh,260px); gap:4px; }
+      .mic-toggle-btn { padding:2px 3px; font-size:8px; }
+      .analysis-marquee { font-size:clamp(7px,1.7vw,9px); margin-top:1px; }
+      .rect-controls-row { flex:0 0 clamp(42px,8dvh,65px); min-height:clamp(42px,8dvh,65px); max-height:clamp(48px,9dvh,72px); gap:4px; }
+      .tap-number-only { font-size:clamp(19px,5vw,28px); }
+      .tuner-default-text { font-size:clamp(12px,3.3vw,18px); }
+      .tuner-note-text { font-size:clamp(16px,4vw,22px); }
+      .stations-stack { gap:3px; }
+      .radio-top-group { gap:clamp(5px,1dvh,9px); }
+      .station-row { min-height:clamp(52px,8dvh,66px); }
+      .station-logo { height:clamp(25px,5.2dvh,36px); max-width:calc(100% - 2px); }
+      .mini-spectrum { width:clamp(30px,8vw,44px); height:clamp(24px,4.8dvh,34px); gap:1.5px; }
+      .radio-marquee { font-size:clamp(7px,1.7vw,9px); }
+      .right-clock-block { gap:4px; }
+      .right-clock-hm { font-size:clamp(48px,10.8vw,70px); letter-spacing:-.06em; }
+      .right-clock-sec { font-size:clamp(16px,4.2vw,23px); }
+      .right-clock-date { font-size:clamp(7px,1.8vw,9px); letter-spacing:.04em; }
+      .tz-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 6px; }
+      .tz-item { font-size:clamp(7px,1.7vw,9px); }
+      .bottom-ticker { min-height:19px; gap:5px; }
+      .ticker-tag { font-size:8px; }
+      .ticker-content { font-size:10px; }
+    }
+    @media (max-width: 380px) and (orientation: portrait) {
+      .osd-left > span:last-child { max-width:94px; overflow:hidden; text-overflow:ellipsis; }
+      .osd-btn { font-size:7px; padding:4px 2px; }
+      .battery-readout { display:none; }
+      .weather-sub { gap:3px; }
+      .tz-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .screen { padding: max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom)); gap:4px; }
+      .main-grid { gap:10px; }
+      .right-clock-hm { font-size:clamp(54px,11dvh,76px); }
+      .weather-temp { font-size:clamp(22px,7dvh,36px); }
+    }
+
   </style>
 </head>
 <body>
@@ -795,7 +926,7 @@
 
   <!-- Touch Lock Overlay -->
   <div class="lock-overlay" id="lockOverlay">
-    <button class="unlock-btn led-text" id="unlockBtn">[BLOCCATO · TIENI 1.4s]</button>
+    <button class="unlock-btn led-text" id="unlockBtn">[BLOCCATO · RADIO ATTIVA · TIENI 1.4s]</button>
   </div>
 
   <!-- Main Full-Viewport Studio Monitor -->
@@ -808,6 +939,8 @@
       </div>
 
       <nav class="controls-bar">
+        <span class="battery-readout led-text" id="batteryReadout" aria-label="Batteria smartphone">BAT --%</span>
+        <button class="osd-btn" id="btnLink" type="button" aria-pressed="false">[LINK OFF]</button>
         <button class="osd-btn" id="btnFull">[FULL]</button>
         <button class="osd-btn" id="btnLock">[BLOCCA]</button>
       </nav>
@@ -853,13 +986,6 @@
           </button>
         </div>
 
-        <!-- Scrolling Marquee: ONLY Harmonic Key & BPM -->
-        <div class="analysis-marquee led-text">
-          <div class="analysis-marquee-inner" id="audioAnalysisTicker">
-            CHIAVE ARMONICA: -- · BPM: --
-          </div>
-        </div>
-
         <!-- Two Rectangular Buttons aligned to exact width of left column sections -->
         <div class="rect-controls-row">
           <button class="rect-btn led-text" id="btnTap" type="button" aria-label="Tap BPM">
@@ -877,7 +1003,12 @@
 
       <!-- CENTER: Hospital CRT Heartbeat ECG Waveform (No Border, Pulses Every Second) -->
       <div class="col-center">
-        <canvas class="ecg-canvas" id="ecgCanvas" aria-label="Battito cardiaco ECG"></canvas>
+        <canvas class="ecg-canvas" id="ecgCanvas" aria-label="Battito cardiaco sincronizzato"></canvas>
+          <div class="beat-overlay" id="beatOverlay" aria-live="polite">
+            <div class="beat-label">ABLETON LINK / MIDI CLOCK</div>
+            <div class="beat-count" id="beatCount"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <div class="beat-status" id="beatStatus">SYNC IN ATTESA</div>
+          </div>
       </div>
 
       <!-- RIGHT: Stacked Radio Stations + Live Bars + Scrolling Radio Info + Enlarged Justified 24H Clock + World Time Zones -->
@@ -944,22 +1075,24 @@
             </div>
           </div>
 
-          <!-- Scrolling Radio Info immediately below RAI RADIO 2 -->
-          <div class="radio-marquee led-text">
-            <div class="radio-marquee-inner" id="radioInfoTicker">
-              TOCCA UN CANALE PER AVVIARE O BLOCCARE LO STREAMING LIVE
-            </div>
-          </div>
         </div>
 
-        <!-- Master 24H Clock (Enlarged & Justified edge-to-edge) + World Time Zones -->
+        <!-- Master clock, harmonic analysis, world time zones and radio information -->
         <div class="right-clock-block">
           <div class="right-clock-row led-text">
             <span class="right-clock-hm" id="clockHM">00:00</span>
             <span class="right-clock-sec" id="clockSec">00</span>
           </div>
+          <div class="analysis-marquee led-text">
+            <div class="analysis-marquee-inner" id="audioAnalysisTicker">CHIAVE ARMONICA: -- · BPM: --</div>
+          </div>
           <div class="right-clock-date led-text" id="clockDate">CARICAMENTO DATA...</div>
           <div class="tz-grid led-text" id="tzGrid"></div>
+          <div class="radio-marquee led-text">
+            <div class="radio-marquee-inner" id="radioInfoTicker">
+              TOCCA UN CANALE PER AVVIARE O BLOCCARE LO STREAMING LIVE
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1086,8 +1219,34 @@
       }).join('');
     }
 
+
     setInterval(updateClocks, 1000);
     updateClocks();
+
+    /* ==================== SMARTPHONE BATTERY (WHEN BROWSER SUPPORTS IT) ==================== */
+    const batteryReadout = document.getElementById('batteryReadout');
+    async function initBatteryStatus() {
+      if (!navigator.getBattery) {
+        batteryReadout.textContent = 'BAT --%';
+        batteryReadout.title = 'Stato batteria non esposto dal browser';
+        return;
+      }
+      try {
+        const battery = await navigator.getBattery();
+        const renderBattery = () => {
+          const pct = Math.round(battery.level * 100);
+          batteryReadout.textContent = `BAT ${pct}%${battery.charging ? ' ⚡' : ''}`;
+          batteryReadout.title = battery.charging ? 'In carica' : 'A batteria';
+        };
+        renderBattery();
+        battery.addEventListener('levelchange', renderBattery);
+        battery.addEventListener('chargingchange', renderBattery);
+      } catch {
+        batteryReadout.textContent = 'BAT --%';
+      }
+    }
+    initBatteryStatus();
+
 
     /* ==================== CENTER HOSPITAL CRT HEARTBEAT ECG (1 BEAT / SECOND, NO BORDER) ==================== */
     const ecgCanvas = document.getElementById('ecgCanvas');
@@ -1141,6 +1300,7 @@
       return Math.sin(p * Math.PI * 6) * 0.008;
     }
 
+    let linkSyncActive = false;
     function animateEcgMonitor(nowMs) {
       const parent = ecgCanvas.parentElement;
       if (!parent) return;
@@ -1148,6 +1308,12 @@
       const w = rect.width;
       const h = rect.height;
 
+      if (!linkSyncActive) {
+        ecgCtx.clearRect(0, 0, w, h);
+        ecgTrail.length = 0;
+        requestAnimationFrame(animateEcgMonitor);
+        return;
+      }
       if (w <= 2 || h <= 2) {
         requestAnimationFrame(animateEcgMonitor);
         return;
@@ -1236,6 +1402,124 @@
 
       requestAnimationFrame(animateEcgMonitor);
     }
+
+
+    /* ==================== ABLETON-LINK-STYLE BEAT DISPLAY / WEB MIDI CLOCK ====================
+       A normal web page cannot join the native Ableton Link network directly.
+       This browser implementation listens for MIDI Clock (24 PPQN) from Ableton
+       or a MIDI bridge. It never labels MIDI Clock as native Link. */
+    const btnLink = document.getElementById('btnLink');
+    const beatOverlay = document.getElementById('beatOverlay');
+    const beatCount = document.getElementById('beatCount');
+    const beatStatus = document.getElementById('beatStatus');
+    let midiAccess = null;
+    let midiInput = null;
+    let midiClockTicks = 0;
+    let midiLastBeatAt = 0;
+    let midiClockRunning = false;
+    let midiClockIntervals = [];
+    let beatNumber = 0;
+
+    function setSyncVisible(active, message) {
+      linkSyncActive = active;
+      beatOverlay.classList.toggle('visible', active);
+      btnLink.classList.toggle('active', active);
+      btnLink.textContent = active ? '[SYNC ON]' : '[LINK OFF]';
+      btnLink.setAttribute('aria-pressed', String(active));
+      beatStatus.textContent = message || (active ? 'MIDI CLOCK IN' : 'SYNC INATTIVA');
+      if (!active) {
+        ecgCtx.clearRect(0, 0, ecgCanvas.width, ecgCanvas.height);
+        beatCount.querySelectorAll('span').forEach(el => el.classList.remove('current'));
+      }
+    }
+
+    function renderBeat(beat, bpm) {
+      const spans = beatCount.querySelectorAll('span');
+      spans.forEach((el, i) => {
+        el.classList.toggle('current', i === beat - 1);
+        el.classList.toggle('bar-four', i === 3);
+      });
+      if (bpm) beatStatus.textContent = `MIDI CLOCK IN · ${bpm} BPM · BATTUTA ${beat}/4`;
+    }
+
+    function handleMidiMessage(event) {
+      const data = event.data;
+      if (!data || !data.length) return;
+      const status = data[0];
+      if (status === 0xFA) { // MIDI Start
+        midiClockRunning = true; midiClockTicks = 0; beatNumber = 0;
+        midiClockIntervals = []; midiLastBeatAt = 0;
+        setSyncVisible(true, 'ABLETON MIDI START');
+        return;
+      }
+      if (status === 0xFB) { midiClockRunning = true; setSyncVisible(true, 'ABLETON CONTINUE'); return; }
+      if (status === 0xFC) { midiClockRunning = false; setSyncVisible(false, 'MIDI STOP'); return; }
+      if (status !== 0xF8 || !midiClockRunning) return; // MIDI Clock: 24 pulses per quarter note
+      midiClockTicks++;
+      if (midiClockTicks % 24 === 0) {
+        const now = performance.now();
+        if (midiLastBeatAt) {
+          const interval = now - midiLastBeatAt;
+          if (interval > 150 && interval < 2000) {
+            midiClockIntervals.push(interval);
+            if (midiClockIntervals.length > 8) midiClockIntervals.shift();
+          }
+        }
+        midiLastBeatAt = now;
+        beatNumber = (beatNumber % 4) + 1;
+        const avg = midiClockIntervals.length
+          ? midiClockIntervals.reduce((a,b) => a+b, 0) / midiClockIntervals.length : 0;
+        const bpm = avg ? Math.round(60000 / avg) : null;
+        setSyncVisible(true);
+        renderBeat(beatNumber, bpm);
+      }
+    }
+
+    function detachMidiInput() {
+      if (midiInput) midiInput.onmidimessage = null;
+      midiInput = null;
+      midiClockRunning = false;
+      midiClockTicks = 0;
+    }
+
+    async function enableMidiClock() {
+      if (!navigator.requestMIDIAccess) {
+        setSyncVisible(false, 'WEB MIDI NON SUPPORTATO · SERVE BRIDGE');
+        return;
+      }
+      try {
+        midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+        const inputs = Array.from(midiAccess.inputs.values());
+        if (!inputs.length) {
+          setSyncVisible(false, 'NESSUN INGRESSO MIDI · COLLEGA ABLETON');
+          return;
+        }
+        midiInput = inputs[0];
+        midiInput.onmidimessage = handleMidiMessage;
+        midiAccess.onstatechange = () => {
+          if (midiInput && midiInput.state !== 'connected') {
+            detachMidiInput();
+            setSyncVisible(false, 'MIDI DISCONNESSO');
+          }
+        };
+        setSyncVisible(false, `IN ATTESA MIDI CLOCK · ${midiInput.name || 'INPUT MIDI'}`);
+        beatStatus.textContent = `IN ATTESA CLOCK · ${midiInput.name || 'MIDI IN'}`;
+        btnLink.textContent = '[MIDI WAIT]';
+        btnLink.classList.add('active');
+      } catch (err) {
+        setSyncVisible(false, err && err.name === 'NotAllowedError' ? 'PERMESSO MIDI NEGATO' : 'MIDI NON DISPONIBILE');
+      }
+    }
+
+    btnLink.addEventListener('click', async () => {
+      if (midiInput || midiAccess) {
+        detachMidiInput();
+        midiAccess = null;
+        setSyncVisible(false, 'SYNC DISATTIVATA');
+      } else {
+        await enableMidiClock();
+      }
+    });
 
     /* ==================== GEOLOCATION & DECIMAL WEATHER ==================== */
     function formatCoords(lat, lon) {
@@ -1358,7 +1642,7 @@
       specCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
       specCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
       specCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawIdleSpectrogram(rect.width, rect.height);
+      specCtx.clearRect(0, 0, rect.width, rect.height);
     }
 
     function drawIdleSpectrogram(w, h) {
@@ -1380,7 +1664,8 @@
       specCtx.clearRect(0, 0, w, h);
 
       if (!micActive || !analyserNode || !freqData) {
-        drawIdleSpectrogram(w, h);
+        specCtx.clearRect(0, 0, w, h);
+        spectrogramRaf = null;
         return;
       }
 
@@ -1642,6 +1927,7 @@
         lastOnsetTime = 0;
 
         micActive = true;
+        btnMic.closest('.spectrogram-row')?.classList.add('mic-active');
         btnMic.classList.add('active');
         micStateLabel.textContent = 'ON';
         audioAnalysisTicker.textContent = 'CHIAVE ARMONICA: -- · BPM: --';
@@ -1668,6 +1954,7 @@
 
     function disableMicrophone() {
       micActive = false;
+      btnMic.closest('.spectrogram-row')?.classList.remove('mic-active');
       btnMic.classList.remove('active');
       micStateLabel.textContent = 'OFF';
 
@@ -1787,6 +2074,12 @@
     const stationRows = document.querySelectorAll('.station-row');
 
     audioEl.volume = 1.0;
+    audioEl.addEventListener('loadedmetadata', () => {
+      if (isRadioActive && selectedStationIdx >= 0) {
+        const st = RADIO_STATIONS[selectedStationIdx];
+        radioInfoTicker.textContent = `● ON AIR: ${st.name} · IN DIRETTA · IN ATTESA METADATI BRANO/PROGRAMMA`;
+      }
+    });
 
     function highlightSelectedStation(idx) {
       stationButtons.forEach((b, i) => b.classList.toggle('active', i === idx));
@@ -1862,6 +2155,21 @@
           });
           hlsInstance.loadSource(url);
           hlsInstance.attachMedia(audioEl);
+          if (Hls.Events.FRAG_PARSING_METADATA) {
+            hlsInstance.on(Hls.Events.FRAG_PARSING_METADATA, (_, data) => {
+              const samples = data && data.samples ? data.samples : [];
+              for (const sample of samples) {
+                const textParts = [];
+                for (const item of (sample.data || [])) {
+                  if (item && item.data) {
+                    try { textParts.push(new TextDecoder().decode(item.data)); } catch {}
+                  }
+                }
+                const meta = textParts.join(' ').replace(/[\u0000-\u001f]/g, ' ').trim();
+                if (meta && isRadioActive) radioInfoTicker.textContent = `${station.name} · ${meta}`;
+              }
+            });
+          }
           hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
             audioEl.play().catch(() => {
               radioInfoTicker.textContent = `${station.name} · TOCCA IL CANALE PER AVVIARE`;
@@ -1909,7 +2217,7 @@
       if (isRadioActive && selectedStationIdx >= 0) {
         const st = RADIO_STATIONS[selectedStationIdx];
         startSpectrum(selectedStationIdx);
-        radioInfoTicker.textContent = `● ON AIR: ${st.info}`;
+        radioInfoTicker.textContent = `● ON AIR: ${st.info} · BRANO/PROGRAMMA: METADATI NON SEMPRE DISPONIBILI`;
       }
     });
 
@@ -2049,7 +2357,7 @@
       unlockBtn.textContent = '[SBLOCCO IN CORSO...]';
       unlockTimer = setTimeout(() => {
         lockOverlay.classList.remove('locked');
-        unlockBtn.textContent = '[BLOCCATO · TIENI 1.4s]';
+        unlockBtn.textContent = '[BLOCCATO · RADIO ATTIVA · TIENI 1.4s]';
         releaseWakeLock();
       }, 1400);
     }
@@ -2059,7 +2367,7 @@
         clearTimeout(unlockTimer);
         unlockTimer = null;
       }
-      unlockBtn.textContent = '[BLOCCATO · TIENI 1.4s]';
+      unlockBtn.textContent = '[BLOCCATO · RADIO ATTIVA · TIENI 1.4s]';
     }
 
     unlockBtn.addEventListener('pointerdown', startUnlockHold);
