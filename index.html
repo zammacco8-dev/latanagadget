@@ -916,6 +916,73 @@
       .weather-temp { font-size:clamp(22px,7dvh,36px); }
     }
 
+    /* FINAL FULL-SCREEN FIT: remove the unused central column and distribute content */
+    .screen {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(4px, .8dvh, 10px);
+    }
+    .main-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: clamp(12px, 2.2vw, 30px);
+      position: relative;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    .col-center {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .82;
+    }
+    .col-left, .col-right {
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+      height: 100%;
+      justify-content: space-between;
+      gap: clamp(5px, 1dvh, 12px);
+    }
+    .col-left { grid-column: 1; }
+    .col-right { grid-column: 2; }
+    .spectrogram-row {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none;
+    }
+    .rect-controls-row { flex-shrink: 0; }
+    .radio-top-group { flex: 0 0 auto; }
+    .right-clock-block { flex: 0 0 auto; }
+    .stations-stack { gap: clamp(3px, .7dvh, 9px); }
+    .station-row { min-height: clamp(44px, 8.5dvh, 82px); }
+    .station-btn { min-height: inherit; }
+    .station-logo { height: clamp(24px, min(4.5dvh, 3.8vw), 44px); }
+    .mini-spectrum { height: clamp(22px, 4.2dvh, 40px); }
+    .right-clock-block { gap: clamp(4px, .8dvh, 10px); }
+    .radio-marquee, .analysis-marquee { max-width: 100%; }
+
+    @media (max-width: 700px) and (orientation: portrait) {
+      .main-grid { gap: clamp(6px, 1.8vw, 12px); }
+      .col-left, .col-right { justify-content: space-between; gap: clamp(4px, .7dvh, 8px); }
+      .spectrogram-row { flex: 1 1 0; min-height: 0; }
+      .station-row { min-height: clamp(42px, 7.5dvh, 62px); }
+      .station-logo { height: clamp(22px, 4.8dvh, 34px); }
+      .mini-spectrum { height: clamp(20px, 4dvh, 30px); }
+      .right-clock-block { gap: clamp(3px, .55dvh, 6px); }
+    }
+    @media (max-height: 500px) {
+      .col-left, .col-right { gap: 3px; }
+      .station-row { min-height: clamp(30px, 8dvh, 48px); }
+      .station-logo { height: clamp(18px, 4dvh, 25px); }
+      .mini-spectrum { height: clamp(16px, 3.5dvh, 22px); }
+      .spectrogram-row { min-height: 0; }
+      .rect-controls-row { flex-basis: clamp(38px, 10dvh, 52px); min-height: 38px; max-height: 52px; }
+    }
+
   </style>
 </head>
 <body>
